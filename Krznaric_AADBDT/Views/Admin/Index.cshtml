@@ -1,0 +1,65 @@
+@model List<Krznaric_AADBDT.Models.AppUser>
+@{
+    ViewData["Title"] = "Admin";
+    var photoCounts = ViewBag.PhotoCounts as Dictionary<string, int>;
+}
+
+<h1 class="page-title">Admin</h1>
+<p class="page-subtitle">@Model.Count users</p>
+
+@if (TempData["AdminMessage"] != null)
+{
+    <div class="alert alert-warning">@TempData["AdminMessage"]</div>
+}
+
+<table class="table admin-table align-middle">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Username</th>
+            <th>Package</th>
+            <th>Photos</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Email</td>
+                <td>@user.UserName</td>
+                <td>@user.Package</td>
+                <td>@(photoCounts != null && photoCounts.ContainsKey(user.Id) ? photoCounts[user.Id] : 0)</td>
+                <td class="text-end">
+                    <a asp-action="EditUser" asp-route-id="@user.Id" class="btn btn-sm clear">Edit</a>
+                    <form asp-action="DeleteUser" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete @user.Email?');">
+                        <input type="hidden" name="id" value="@user.Id" />
+                        <button type="submit" class="btn btn-sm redbtn">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="mt-5 mb-3">Recent actions</h2>
+<table class="table admin-table">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Action</th>
+            <th>When</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var log in ViewBag.Logs)
+        {
+            <tr>
+                <td>@(log.User != null ? log.User.UserName : "Anonymous")</td>
+                <td>@log.Operation</td>
+                <td>@log.CreatedAt</td>
+            </tr>
+        }
+    </tbody>
+</table>

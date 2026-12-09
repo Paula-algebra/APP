@@ -1,0 +1,64 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-page">
+    <h1 class="page-title">Create an account</h1>
+    <p class="page-subtitle">Pick a package. You can change it later.</p>
+
+    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="auth-form">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="form-floating mb-3">
+            <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+            <label asp-for="Input.Email">Email</label>
+            <span asp-validation-for="Input.Email" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <div class="package-options">
+                <input type="radio" asp-for="Input.Package" value="Free" id="packageFree" class="package-radio" />
+                <label for="packageFree" class="package-option">Free</label>
+
+                <input type="radio" asp-for="Input.Package" value="Gold" id="packageGold" class="package-radio" />
+                <label for="packageGold" class="package-option">Gold</label>
+
+                <input type="radio" asp-for="Input.Package" value="Pro" id="packagePro" class="package-radio" />
+                <label for="packagePro" class="package-option">Pro</label>
+            </div>
+            <span asp-validation-for="Input.Package" class="text-danger"></span>
+        </div>
+
+        <div class="form-floating mb-3">
+            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+            <label asp-for="Input.Password">Password</label>
+            <span asp-validation-for="Input.Password" class="text-danger"></span>
+        </div>
+        <div class="form-floating mb-3">
+            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+            <label asp-for="Input.ConfirmPassword">Confirm password</label>
+            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+        </div>
+        <button id="registerSubmit" type="submit" class="w-100 btn darkbtn">Create account</button>
+    </form>
+
+    @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+    {
+        <p class="auth-divider">or sign up with</p>
+        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="auth-external">
+            @foreach (var provider in Model.ExternalLogins!)
+            {
+                <button type="submit" name="provider" value="@provider.Name" class="btn lightbtn">@provider.DisplayName</button>
+            }
+        </form>
+    }
+
+    <p class="auth-links">
+        Already have an account? <a asp-page="./Login" class="txt">Log in</a>
+    </p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

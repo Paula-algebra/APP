@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Upload";
+}
+
+<div class="page-narrow">
+    <h1 class="page-title">Upload a photo</h1>
+    <p class="page-subtitle">JPG or PNG only.</p>
+
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <form method="post" enctype="multipart/form-data" class="panel">
+        <div class="mb-3">
+            <label for="photo">Photo</label>
+            <input id="photo" type="file" name="photo" accept=".jpg, .jpeg, .png" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label for="description">Description</label>
+            <input id="description" type="text" name="description" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label for="hashtags">Hashtags</label>
+            <input id="hashtags" type="text" name="hashtags" class="form-control" placeholder="#nature #travel" />
+        </div>
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label for="resizeOption">Size</label>
+                <select id="resizeOption" name="resizeOption" class="form-select">
+                    <option value="original">Original</option>
+                    <option value="800x600">800x600</option>
+                    <option value="400x300">400x300</option>
+                </select>
+            </div>
+            <div class="col-6">
+                <label for="formatOption">Format</label>
+                <select id="formatOption" name="formatOption" class="form-select">
+                    <option value="jpg">JPG</option>
+                    <option value="png">PNG</option>
+                    <option value="bmp">BMP</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn search">Upload</button>
+    </form>
+</div>

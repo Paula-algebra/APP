@@ -1,0 +1,25 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Krznaric_AADBDT.Models
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+<ul class="navbar-nav flex-row align-items-center gap-3 mb-0" style="list-style: none; padding-left: 0;">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <li class="nav-item">
+            <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="mb-0">
+                @Html.AntiForgeryToken()
+                <button class="logout-button" type="submit">Logout</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="login" asp-area="Identity" asp-page="/Account/Login">Login</a>
+        </li>
+        <li class="nav-item">
+            <a class="login" asp-area="Identity" asp-page="/Account/Register">Register</a>
+        </li>
+    }
+</ul>

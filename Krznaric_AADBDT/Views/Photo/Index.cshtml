@@ -1,0 +1,222 @@
+﻿@model List<Krznaric_AADBDT.Models.Photo>
+@{
+    ViewData["Title"] = "Gallery";
+    var query = Context.Request.Query;
+    bool hasFilters = new[] { "author", "dateFrom", "dateTo", "minSize", "maxSize" }
+        .Any(key => !string.IsNullOrEmpty(query[key]));
+    int totalPhotos = ViewBag.TotalPhotos;
+    bool showingAll = ViewBag.ShowingAll;
+    var routeValues = query
+        .Where(q => q.Key != "all")
+        .ToDictionary(q => q.Key, q => q.Value.ToString());
+}
+
+<div>
+    <div class="gallery-heading">
+        <h1>Gallery</h1>
+        <span class="gallery-count">
+            @(Model.Count < totalPhotos ? $"{Model.Count} of {totalPhotos} photos" : $"{totalPhotos} photos")
+        </span>
+    </div>
+
+    <form method="get" asp-action="Index">
+        @if (showingAll)
+        {
+            <input type="hidden" name="all" value="true" />
+        }
+        <div class="search-row">
+            <input type="search" name="search" value="@query["search"]" class="form-control" placeholder="Search hashtags, e.g. nature" aria-label="Hashtags" />
+            <button type="submit" class="btn search">Search</button>
+        </div>
+
+        <details class="more-filters" open="@hasFilters">
+            <summary>More filters</summary>
+            <div class="filter-grid">
+                <div class="filter-field">
+                    <label for="photo-author">Author</label>
+                    <input id="photo-author" type="text" name="author" value="@query["author"]" class="form-control" />
+                </div>
+                <div class="filter-field">
+                    <label for="date-from">Uploaded after</label>
+                    <input id="date-from" type="date" name="dateFrom" value="@query["dateFrom"]" class="form-control" />
+                </div>
+                <div class="filter-field">
+                    <label for="date-to">Uploaded before</label>
+                    <input id="date-to" type="date" name="dateTo" value="@query["dateTo"]" class="form-control" />
+                </div>
+                <div class="filter-field">
+                    <label for="min-size">Min size (bytes)</label>
+                    <input id="min-size" type="number" name="minSize" value="@query["minSize"]" class="form-control" />
+                </div>
+                <div class="filter-field">
+                    <label for="max-size">Max size (bytes)</label>
+                    <input id="max-size" type="number" name="maxSize" value="@query["maxSize"]" class="form-control" />
+                </div>
+            </div>
+            <a asp-action="Index" class="clear-link">Clear all filters</a>
+        </details>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-gallery" role="status">
+            <span class="empty-gallery-icon" aria-hidden="true">⌕</span>
+            <h2>No photos found</h2>
+            <p>Try changing or clearing your filters.</p>
+            <a asp-action="Index" class="btn clear">Clear filters</a>
+        </div>
+    }
+    else
+    {
+        <div class="gallery-grid">
+            @foreach (var photo in Model)
+            {
+                var author = photo.User?.UserName ?? photo.User?.Email ?? "Community member";
+
+                    <article class="photo-card">
+                        <button type="button" class="photo-card-image" data-bs-toggle="modal" data-bs-target="#photoModal-@photo.Id" aria-label="Open photo by @author">
+                            <img src="@photo.Location" alt="@(string.IsNullOrWhiteSpace(photo.Description) ? "Photo by " + author : photo.Description)" loading="lazy" />
+                        </button>
+                        <div class="photo-caption">
+                            <div class="photo-meta">
+                                <span class="author-name">@author</span>
+                                <time datetime="@photo.UploadDateTime.ToString("yyyy-MM-ddTHH:mm")">@photo.UploadDateTime.ToString("dd MMM yyyy · HH:mm")</time>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(photo.Description))
+                            {
+                                <p class="photo-description">@photo.Description</p>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(photo.Hashtags))
+                            {
+                                <p class="photo-tags">@photo.Hashtags</p>
+                            }
+                        </div>
+                    </article>
+
+                <div class="modal fade photo-modal" id="photoModal-@photo.Id" tabindex="-1" aria-labelledby="photoTitle-@photo.Id" aria-hidden="true">
+                    <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-lg-down">
+                        <div class="modal-content">
+                            <div class="viewer-stage">
+                                <img src="@photo.Location" id="previewImage-@photo.Id" class="viewer-image" alt="@(string.IsNullOrWhiteSpace(photo.Description) ? "Photo by " + author : photo.Description)" />
+                            </div>
+
+                            <aside class="viewer-side">
+                                <div class="viewer-head">
+                                    <div>
+                                        <h2 class="modal-title" id="photoTitle-@photo.Id">@author</h2>
+                                        <p class="modal-date">@photo.UploadDateTime.ToString("dd MMM yyyy · HH:mm")</p>
+                                    </div>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(photo.Description))
+                                {
+                                    <p class="modal-description">@photo.Description</p>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(photo.Hashtags))
+                                {
+                                    <p class="photo-tags">@photo.Hashtags</p>
+                                }
+
+                                <form asp-action="DownloadProcessed" method="get" class="viewer-section">
+                                    <input type="hidden" name="id" value="@photo.Id" />
+                                    <h3 class="viewer-heading">Download</h3>
+                                    <div class="option-grid">
+                                        <div>
+                                            <label class="form-label" for="resizeOption-@photo.Id">Size</label>
+                                            <select id="resizeOption-@photo.Id" name="resizeOption" class="form-select" onchange="updatePreview(@photo.Id)">
+                                                <option value="original">Original</option>
+                                                <option value="800x600">800×600</option>
+                                                <option value="400x300">400×300</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="formatOption-@photo.Id">Format</label>
+                                            <select id="formatOption-@photo.Id" name="formatOption" class="form-select" onchange="updatePreview(@photo.Id)">
+                                                <option value="jpg">JPG</option>
+                                                <option value="png">PNG</option>
+                                                <option value="bmp">BMP</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="filterOption-@photo.Id">Filter</label>
+                                            <select id="filterOption-@photo.Id" name="filterOption" class="form-select" onchange="updatePreview(@photo.Id)">
+                                                <option value="none">None</option>
+                                                <option value="sepia">Sepia</option>
+                                                <option value="blur">Blur</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="modal-actions">
+                                        <button type="submit" class="btn search">Download</button>
+                                        <a asp-action="DownloadOriginal" asp-route-id="@photo.Id" class="btn clear">Original file</a>
+                                    </div>
+                                </form>
+
+                                @if (User.Identity?.IsAuthenticated == true && (photo.UserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value || User.IsInRole("Admin")))
+                                {
+                                    <div class="viewer-section owner-actions">
+                                        <button type="button" class="btn clear" onclick="document.getElementById('editForm-@photo.Id').style.display='block'; this.style.display='none';">Edit details</button>
+                                        <form asp-action="Delete" method="post" class="m-0" onsubmit="return confirm('Delete this photo?');">
+                                            <input type="hidden" name="id" value="@photo.Id" />
+                                            <button type="submit" class="btn redbtn">Delete photo</button>
+                                        </form>
+                                    </div>
+                                    <div id="editForm-@photo.Id" class="edit-photo-form" style="display: none;">
+                                        <form asp-action="Edit" method="post">
+                                            <input type="hidden" name="Id" value="@photo.Id" />
+                                            <div class="mb-3">
+                                                <label class="form-label" for="description-@photo.Id">Description</label>
+                                                <input id="description-@photo.Id" type="text" name="Description" value="@photo.Description" class="form-control" placeholder="Add a description" />
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label" for="hashtags-@photo.Id">Hashtags</label>
+                                                <input id="hashtags-@photo.Id" type="text" name="Hashtags" value="@photo.Hashtags" class="form-control" placeholder="#nature #travel" />
+                                            </div>
+                                            <button type="submit" class="btn search">Save changes</button>
+                                        </form>
+                                    </div>
+                                }
+                            </aside>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@if (!showingAll && Model.Count < totalPhotos)
+{
+    <div class="show-all">
+        <a asp-action="Index" asp-all-route-data="routeValues" asp-route-all="true" class="btn clear">Show all @totalPhotos photos</a>
+    </div>
+}
+
+<script>
+    function updatePreview(photoId) {
+        const image = document.getElementById(`previewImage-${photoId}`);
+        const resizeOption = document.getElementById(`resizeOption-${photoId}`).value;
+        const filterOption = document.getElementById(`filterOption-${photoId}`).value;
+
+        image.style.filter = "none";
+        image.style.width = "";
+        image.style.height = "";
+        image.style.maxWidth = "100%";
+        image.style.objectFit = "contain";
+
+        if (filterOption === "sepia") {
+            image.style.filter = "sepia(100%)";
+        } else if (filterOption === "blur") {
+            image.style.filter = "blur(2px)";
+        }
+
+        if (resizeOption === "800x600") {
+            image.style.width = "800px";
+            image.style.height = "600px";
+        } else if (resizeOption === "400x300") {
+            image.style.width = "400px";
+            image.style.height = "300px";
+        }
+    }
+</script>

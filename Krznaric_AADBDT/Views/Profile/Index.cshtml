@@ -1,0 +1,66 @@
+﻿@model Krznaric_AADBDT.Models.AppUser
+@using Krznaric_AADBDT.Models
+@using Krznaric_AADBDT.Patterns.Strategy
+
+@{
+    ViewData["Title"] = "My Profile";
+    int count = (int)ViewBag.PhotoCount;
+    int? limit = ViewBag.PhotoLimit;
+    var packages = (List<IPackageLimit>)ViewBag.Packages;
+}
+
+<div class="page-narrow" style="max-width: 900px;">
+    <h1 class="page-title">My profile</h1>
+    <p class="page-subtitle">@Model.Email</p>
+
+    @if (TempData["PackageMessage"] != null)
+    {
+        <div class="alert alert-info">@TempData["PackageMessage"]</div>
+    }
+
+    @if (Model.PendingPackage != null && Model.PackageChangeEffectiveDate != null)
+    {
+        <div class="alert alert-warning">
+            Your package changes to @Model.PendingPackage on @Model.PackageChangeEffectiveDate.Value.ToShortDateString()
+        </div>
+    }
+
+    <p class="mb-0">
+        <strong>@Model.Package</strong> package -
+        @count / @(limit?.ToString() ?? "unlimited") photos used
+    </p>
+    @if (limit != null)
+    {
+        <div class="usage-bar">
+            <div style="width: @(Math.Min(100, count * 100 / limit.Value))%"></div>
+        </div>
+    }
+    else
+    {
+        <div class="mb-4"></div>
+    }
+
+    <h2 class="mb-3">Change package</h2>
+    <div class="row g-3">
+        @foreach (var p in packages)
+        {
+            bool isCurrent = Model.Package == p.Package;
+            <div class="col-md-4">
+                <form asp-controller="Profile" asp-action="ChangePackage" method="post"
+                      class="package-card @(isCurrent ? "current" : "")">
+                    <input type="hidden" name="selectedPackage" value="@p.Package" />
+                    <h3>@p.Package</h3>
+                    <p>@(p.PhotoLimit == null ? "Unlimited photos" : $"Up to {p.PhotoLimit} photos")</p>
+                    @if (isCurrent)
+                    {
+                        <strong>Current package</strong>
+                    }
+                    else
+                    {
+                        <button type="submit" class="btn clear">Switch to @p.Package</button>
+                    }
+                </form>
+            </div>
+        }
+    </div>
+</div>
