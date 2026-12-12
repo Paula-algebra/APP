@@ -73,7 +73,7 @@
             {
                 var author = photo.User?.UserName ?? photo.User?.Email ?? "Community member";
 
-                    <article class="photo-card">
+                    <article class="photo-card" data-testid="photo-card">
                         <button type="button" class="photo-card-image" data-bs-toggle="modal" data-bs-target="#photoModal-@photo.Id" aria-label="Open photo by @author">
                             <img src="@photo.Location" alt="@(string.IsNullOrWhiteSpace(photo.Description) ? "Photo by " + author : photo.Description)" loading="lazy" />
                         </button>
