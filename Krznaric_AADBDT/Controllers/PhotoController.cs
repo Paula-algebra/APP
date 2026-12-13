@@ -10,6 +10,7 @@ using Krznaric_AADBDT.Patterns.Command;
 using Krznaric_AADBDT.Patterns.Iterator;
 using Krznaric_AADBDT.Aspects;
 using Krznaric_AADBDT.Metrics;
+using Krznaric_AADBDT.Extensions;
 
 
 namespace Krznaric_AADBDT.Controllers
@@ -121,34 +122,16 @@ namespace Krznaric_AADBDT.Controllers
         {
             var photos = _context.Photos.Include(p => p.User).AsQueryable();
 
-            if (!string.IsNullOrEmpty(search))
-            {
-                var tags = search
-                    .Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                photos = photos.Where(p =>
-                    tags.Any(tag => p.Hashtags.ToLower().Contains("#" + tag.ToLower()))
-                );
-            }
-            if (!string.IsNullOrEmpty(author))
-            {
-                photos = photos.Where(p => p.User.UserName.ToLower().Contains(author.ToLower()));
-            }
-            if (dateFrom.HasValue)
-            {
-                photos = photos.Where(p => p.UploadDateTime >= dateFrom.Value);
-            }
-            if (dateTo.HasValue)
-            {
-                photos = photos.Where(p => p.UploadDateTime <= dateTo.Value.AddDays(1).AddTicks(-1));
-            }
-            if (minSize.HasValue)
-            {
-                photos = photos.Where(p => p.SizeBytes >= minSize.Value);
-            }
-            if (maxSize.HasValue)
-            {
-                photos = photos.Where(p => p.SizeBytes <= maxSize.Value);
-            }
+            var tags = search?.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? [];
+            var dateToEnd = dateTo?.AddDays(1).AddTicks(-1);
+
+            photos = photos
+                .WhereIf(!string.IsNullOrEmpty(search), p => tags.Any(tag => p.Hashtags.ToLower().Contains("#" + tag.ToLower())))
+                .WhereIf(!string.IsNullOrEmpty(author), p => p.User.UserName.ToLower().Contains(author.ToLower()))
+                .WhereIf(dateFrom.HasValue, p => p.UploadDateTime >= dateFrom)
+                .WhereIf(dateTo.HasValue, p => p.UploadDateTime <= dateToEnd)
+                .WhereIf(minSize.HasValue, p => p.SizeBytes >= minSize)
+                .WhereIf(maxSize.HasValue, p => p.SizeBytes <= maxSize);
 
 
             var orderedPhotos = photos.OrderByDescending(p => p.UploadDateTime);

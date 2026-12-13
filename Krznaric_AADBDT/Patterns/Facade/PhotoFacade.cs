@@ -43,34 +43,20 @@ namespace Krznaric_AADBDT.Patterns.Facade
 
             using var image = Image.Load(command.Photo.OpenReadStream());
 
-            if (command.ResizeOption == "800x600")
+            var size = GetResizeSize(command.ResizeOption);
+
+            if (size != null)
             {
-                image.Mutate(x => x.Resize(800, 600));
-            }
-            else if (command.ResizeOption == "400x300")
-            {
-                image.Mutate(x => x.Resize(400, 300));
+                image.Mutate(x => x.Resize(size.Value));
             }
 
             var location = _photoStorage.Save(image, photoName, command.FormatOption);
-
-            var cleanedHashtags = command.Hashtags == null
-                ? new List<string>()
-                : command.Hashtags
-                    .Replace(",", " ")
-                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                    .Select(tag => tag.Trim())
-                    .Where(tag => !string.IsNullOrWhiteSpace(tag))
-                    .Select(tag => tag.StartsWith("#") ? tag : "#" + tag)
-                    .Select(tag => tag.ToLower())
-                    .Distinct()
-                    .ToList();
 
             var photoEntity = new Photo
             {
                 Location = location,
                 Description = command.Description,
-                Hashtags = string.Join(" ", cleanedHashtags),
+                Hashtags = CleanHashtags(command.Hashtags),
                 UserId = command.UserId,
                 UploadDateTime = DateTime.Now,
                 SizeBytes = command.Photo.Length
@@ -81,7 +67,39 @@ namespace Krznaric_AADBDT.Patterns.Facade
 
             _actionSubject.Notify(command.UserId, "Uploaded photo");
             AppMetrics.PhotosUploaded.Add(1);
+
         }
+
+            public static string CleanHashtags(string? hashtags)
+            {
+                if (hashtags == null)
+                {
+                    return "";
+                }
+
+                var tags = hashtags
+                    .Replace(",", " ")
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(tag => tag.Trim())
+                    .Where(tag => !string.IsNullOrWhiteSpace(tag))
+                    .Select(tag => tag.StartsWith("#") ? tag : "#" + tag)
+                    .Select(tag => tag.ToLower())
+                    .Distinct();
+
+                return string.Join(" ", tags);
+            }
+
+            public static bool CanChange(Photo photo, string userId, bool isAdmin)
+            {
+                return photo.UserId == userId || isAdmin;
+            }
+
+            public static Size? GetResizeSize(string resizeOption) => resizeOption switch
+            {
+                "800x600" => new Size(800, 600),
+                "400x300" => new Size(400, 300),
+                _ => null
+            };
 
         public void EditPhoto(EditPhotoCommand command)
         {
@@ -92,7 +110,7 @@ namespace Krznaric_AADBDT.Patterns.Facade
                 return;
             }
 
-            if (photo.UserId != command.UserId && !command.IsAdmin)
+            if (!CanChange(photo, command.UserId, command.IsAdmin))
             {
                 return;
             }
@@ -114,7 +132,7 @@ namespace Krznaric_AADBDT.Patterns.Facade
                 return;
             }
 
-            if (photo.UserId != command.UserId && !command.IsAdmin)
+            if (!CanChange(photo, command.UserId, command.IsAdmin))
             {
                 return;
             }
@@ -171,13 +189,11 @@ namespace Krznaric_AADBDT.Patterns.Facade
 
             using var image = Image.Load(filePath);
 
-            if (command.ResizeOption == "800x600")
+            var size = GetResizeSize(command.ResizeOption);
+
+            if (size != null)
             {
-                image.Mutate(x => x.Resize(800, 600));
-            }
-            else if (command.ResizeOption == "400x300")
-            {
-                image.Mutate(x => x.Resize(400, 300));
+                image.Mutate(x => x.Resize(size.Value));
             }
 
             if (command.FilterOption == "sepia")
