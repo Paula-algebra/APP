@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Krznaric_AADBDT.Data;
 using Microsoft.EntityFrameworkCore;
+using Krznaric_AADBDT.Aspects;
 
 namespace Krznaric_AADBDT.Controllers
 {
@@ -52,6 +53,7 @@ namespace Krznaric_AADBDT.Controllers
         }
 
         [HttpPost]
+        [LogAction]
         public async Task<IActionResult> EditUser(AppUser updatedUser)
         {
             var user = await _userManager.FindByIdAsync(updatedUser.Id);
@@ -68,21 +70,13 @@ namespace Krznaric_AADBDT.Controllers
             await _userManager.UpdateAsync(user);
             var adminId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
-            var actionLog = new ActionLog
-            {
-                UserId = adminId,
-                CreatedAt = DateTime.Now,
-                Operation = $"Admin edited user {user.Email}"
-            };
-
-            _context.ActionLogs.Add(actionLog);
-            _context.SaveChanges();
-
+            HttpContext.Items["LogMessage"] = $"Admin edited user {user.Email}";
 
             return RedirectToAction("Index");
         }
 
             [HttpPost]
+            [LogAction]
             public async Task<IActionResult> DeleteUser(string id)
             {
                 var user = await _userManager.FindByIdAsync(id);
@@ -110,15 +104,7 @@ namespace Krznaric_AADBDT.Controllers
 
             await _userManager.DeleteAsync(user);
 
-                var actionLog = new ActionLog
-                {
-                    UserId = adminId,
-                    CreatedAt = DateTime.Now,
-                    Operation = $"Admin deleted user {user.Email}"
-                };
-
-                _context.ActionLogs.Add(actionLog);
-                _context.SaveChanges();
+                HttpContext.Items["LogMessage"] = $"Admin deleted user {user.Email}";
 
                 return RedirectToAction("Index");
             }
