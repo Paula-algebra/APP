@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Krznaric_AADBDT.Models;
-using Krznaric_AADBDT.Data;
 using Microsoft.AspNetCore.Identity;
 using System.Threading.Tasks;
 using System;
@@ -9,6 +8,7 @@ using Krznaric_AADBDT.Patterns.Factory_Method;
 using Krznaric_AADBDT.Patterns.Strategy;
 using Krznaric_AADBDT.Aspects;
 using Krznaric_AADBDT.Patterns.Command;
+using Krznaric_AADBDT.Patterns.Facade;
 
 
 namespace Krznaric_AADBDT.Controllers
@@ -17,13 +17,13 @@ namespace Krznaric_AADBDT.Controllers
     public class ProfileController : Controller
     {
         private readonly UserManager<AppUser> _userManager;
-        private readonly AppDbContext _context;
+        private readonly IPhotoFacade _photoFacade;
         private readonly IPackageLimitFactory _packageLimitFactory;
 
-        public ProfileController(UserManager<AppUser> userManager, AppDbContext context, IPackageLimitFactory packageLimitFactory)
+        public ProfileController(UserManager<AppUser> userManager, IPhotoFacade photoFacade, IPackageLimitFactory packageLimitFactory)
         {
             _userManager = userManager;
-            _context = context;
+            _photoFacade = photoFacade;
             _packageLimitFactory = packageLimitFactory;
         }
 
@@ -39,7 +39,7 @@ namespace Krznaric_AADBDT.Controllers
             applyPackageCommand.Execute();
             await _userManager.UpdateAsync(user);
 
-            var photoCount = _context.Photos.Count(p => p.UserId == user.Id);
+            var photoCount = _photoFacade.CountPhotos(user.Id);
             ViewBag.PhotoCount = photoCount;
             ViewBag.PhotoLimit = _packageLimitFactory.Create(user.Package).PhotoLimit;
             ViewBag.Packages = new List<IPackageLimit>

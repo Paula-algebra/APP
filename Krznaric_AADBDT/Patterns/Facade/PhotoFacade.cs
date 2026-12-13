@@ -234,5 +234,10 @@ namespace Krznaric_AADBDT.Patterns.Facade
                 FileName = downloadFileName
             };
         }
+
+        public int CountPhotos(string userId)
+        {
+            return _context.Photos.Count(p => p.UserId == userId);
+        }
     }
 }

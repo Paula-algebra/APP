@@ -10,5 +10,6 @@ namespace Krznaric_AADBDT.Patterns.Facade
 
         PhotoDownload DownloadOriginal(DownloadOriginalCommand command);
         PhotoDownload DownloadEdited(DownloadEditedCommand command);
+        int CountPhotos(string userId);
     }
 }

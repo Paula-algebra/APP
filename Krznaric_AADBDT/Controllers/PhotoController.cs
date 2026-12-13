@@ -52,7 +52,7 @@ namespace Krznaric_AADBDT.Controllers
            applyPackageCommand.Execute();
            _context.SaveChanges();
 
-           var photoCount = _context.Photos.Count(p => p.UserId == userId);
+           var photoCount = _photoFacade.CountPhotos(user.Id);
 
            var packageLimit = _packageLimitFactory.Create(user.Package);
 
