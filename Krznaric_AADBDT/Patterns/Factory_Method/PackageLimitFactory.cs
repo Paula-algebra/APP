@@ -5,17 +5,11 @@ namespace Krznaric_AADBDT.Patterns.Factory_Method
 {
     public class PackageLimitFactory : IPackageLimitFactory
     {
-        public IPackageLimit Create(UserPackage package)
+        public IPackageLimit Create(UserPackage package) => package switch
         {
-            if (package == UserPackage.Free)
-            {
-                return new FreePackage();
-            }
-            if (package == UserPackage.Gold)
-            {
-                return new GoldPackage();
-            }
-            return new ProPackage();
-        }
+            UserPackage.Free => new FreePackage(),
+            UserPackage.Gold => new GoldPackage(),
+            _ => new ProPackage()
+        };
     }
 }
