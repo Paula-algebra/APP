@@ -8,6 +8,7 @@ using Krznaric_AADBDT.Patterns.Factory_Method;
 using Krznaric_AADBDT.Patterns.Facade;
 using Krznaric_AADBDT.Patterns.Command;
 using Krznaric_AADBDT.Patterns.Iterator;
+using Krznaric_AADBDT.Aspects;
 
 
 namespace Krznaric_AADBDT.Controllers
@@ -36,6 +37,7 @@ namespace Krznaric_AADBDT.Controllers
         }
 
        [HttpPost]
+       [MeasureTime]
        public IActionResult Upload(IFormFile photo, string? description, string? hashtags, string resizeOption, string formatOption)
        {
            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
@@ -113,6 +115,7 @@ namespace Krznaric_AADBDT.Controllers
         }
 
         [AllowAnonymous]
+        [MeasureTime]
         public IActionResult Index(string search, string author, DateTime? dateFrom, DateTime? dateTo, long? minSize, long? maxSize, bool all=false)
         {
             var photos = _context.Photos.Include(p => p.User).AsQueryable();
@@ -175,6 +178,7 @@ namespace Krznaric_AADBDT.Controllers
         }
 
         [AllowAnonymous]
+        [MeasureTime]
         public IActionResult DownloadOriginal(int id)
         {
             var userId = User.Identity != null && User.Identity.IsAuthenticated
@@ -193,6 +197,7 @@ namespace Krznaric_AADBDT.Controllers
         }
 
         [AllowAnonymous]
+        [MeasureTime]
         public IActionResult DownloadProcessed(int id, string resizeOption, string formatOption, string filterOption)
         {
             var userId = User.Identity != null && User.Identity.IsAuthenticated

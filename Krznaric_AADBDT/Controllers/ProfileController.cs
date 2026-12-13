@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using System;
 using Krznaric_AADBDT.Patterns.Factory_Method;
 using Krznaric_AADBDT.Patterns.Strategy;
-
+using Krznaric_AADBDT.Aspects;
 using Krznaric_AADBDT.Patterns.Command;
 
 
@@ -52,6 +52,7 @@ namespace Krznaric_AADBDT.Controllers
 
         }
         [HttpPost]
+        [LogAction]
         public async Task<IActionResult> ChangePackage(UserPackage selectedPackage)
         {
             var user = await _userManager.GetUserAsync(User);
@@ -87,16 +88,7 @@ namespace Krznaric_AADBDT.Controllers
 
             await _userManager.UpdateAsync(user);
 
-            var actionLog = new ActionLog
-            {
-                UserId = user.Id,
-                CreatedAt = DateTime.Now,
-                Operation = $"Scheduled package change to {selectedPackage}"
-            };
-
-            _context.ActionLogs.Add(actionLog);
-            _context.SaveChanges();
-
+            HttpContext.Items["LogMessage"] = $"Scheduled package change to {selectedPackage}";
 
             TempData["PackageMessage"] = $"Package change to {selectedPackage} scheduled for tomorrow.";
             return RedirectToAction("Index");
