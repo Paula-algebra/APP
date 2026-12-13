@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Krznaric_AADBDT.Metrics;
 
 namespace Krznaric_AADBDT.Aspects
 {
@@ -13,6 +14,9 @@ namespace Krznaric_AADBDT.Aspects
 
             stopwatch.Stop();
             Console.WriteLine($"{context.ActionDescriptor.DisplayName} took {stopwatch.ElapsedMilliseconds} ms");
+
+            AppMetrics.ActionDuration.Record(stopwatch.ElapsedMilliseconds,
+                new KeyValuePair<string, object?>("action", context.ActionDescriptor.RouteValues["action"]));
         }
     }
 }
