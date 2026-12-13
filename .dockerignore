@@ -1,0 +1,12 @@
+**/bin
+**/obj
+**/node_modules
+**/*.db
+**/*.db-shm
+**/*.db-wal
+Krznaric_AADBDT/wwwroot/uploaded
+Krznaric_AADBDT.Tests
+ui-tests
+.git
+.idea
+.env
