@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    volumes:
+      - ./Krznaric_AADBDT/app.db:/app/app.db
+      - ./Krznaric_AADBDT/wwwroot/uploaded:/app/wwwroot/uploaded
