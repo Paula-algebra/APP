@@ -9,6 +9,7 @@ using Krznaric_AADBDT.Patterns.Facade;
 using Krznaric_AADBDT.Patterns.Command;
 using Krznaric_AADBDT.Patterns.Iterator;
 using Krznaric_AADBDT.Aspects;
+using Krznaric_AADBDT.Metrics;
 
 
 namespace Krznaric_AADBDT.Controllers
@@ -193,6 +194,7 @@ namespace Krznaric_AADBDT.Controllers
                 return NotFound();
             }
 
+            AppMetrics.PhotosDownloaded.Add(1, new KeyValuePair<string, object?>("type", "original"));
             return PhysicalFile(result.PhysicalPath, result.ContentType, result.FileName);
         }
 
@@ -212,6 +214,7 @@ namespace Krznaric_AADBDT.Controllers
                 return NotFound();
             }
 
+            AppMetrics.PhotosDownloaded.Add(1, new KeyValuePair<string, object?>("type", "processed"));
             return File(result.Bytes, result.ContentType, result.FileName);
         }
 

@@ -9,6 +9,7 @@ using SixLabors.ImageSharp.Formats.Bmp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using System.IO;
+using Krznaric_AADBDT.Metrics;
 
 namespace Krznaric_AADBDT.Patterns.Facade
 {
@@ -79,6 +80,7 @@ namespace Krznaric_AADBDT.Patterns.Facade
             _context.SaveChanges();
 
             _actionSubject.Notify(command.UserId, "Uploaded photo");
+            AppMetrics.PhotosUploaded.Add(1);
         }
 
         public void EditPhoto(EditPhotoCommand command)
